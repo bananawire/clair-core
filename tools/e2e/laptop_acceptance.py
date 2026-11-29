@@ -29,6 +29,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+import utils.transport
+import utils.session
 CORE = os.getenv("CORE_URL", "http://localhost:49220").rstrip("/")
 EDGE = os.getenv("EDGE_URL", "http://localhost:5050").rstrip("/")
 MAILPIT = os.getenv("MAILPIT_URL", "http://localhost:8025").rstrip("/")

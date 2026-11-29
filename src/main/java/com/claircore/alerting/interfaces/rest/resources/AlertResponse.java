@@ -4,6 +4,7 @@ import com.claircore.alerting.domain.model.aggregates.Alert;
 import com.claircore.alerting.domain.model.valueobjects.AlertSeverity;
 import com.claircore.alerting.domain.model.valueobjects.AlertStatus;
 import com.claircore.alerting.domain.model.valueobjects.MetricType;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.math.BigDecimal;
@@ -58,8 +59,24 @@ public record AlertResponse(
         Instant resolvedAt,
 
         @Schema(description = "When the alert was created")
-        Instant createdAt
+        Instant createdAt,
+
+        @Schema(description = "Recommended action (EXP-01). Only present for accounts in variant B", nullable = true,
+                example = "CO₂ elevado: abre ventanas o enciende la ventilación por 10 minutos.")
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        String recommendation,
+
+        @Schema(description = "When the account confirmed it acted on the alert. Only present for accounts in variant B", nullable = true)
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        Instant actionRecordedAt
 ) {
+    /** Copy with the EXP-01 treatment fields; the control keeps both null so they are not serialized. */
+    public AlertResponse withRecommendation(String recommendation, Instant actionRecordedAt) {
+        return new AlertResponse(id, deviceId, spaceId, metric, metricLabel, metricUnit, thresholdValue, actualValue,
+                message, status, severity, spaceName, deviceName, occurredAt, resolvedAt, createdAt,
+                recommendation, actionRecordedAt);
+    }
+
     public static AlertResponse from(Alert alert) {
         return new AlertResponse(
                 alert.getId(),
@@ -77,7 +94,9 @@ public record AlertResponse(
                 alert.getDeviceName(),
                 alert.getOccurredAt(),
                 alert.getResolvedAt(),
-                alert.getCreatedAt()
+                alert.getCreatedAt(),
+                null,
+                null
         );
     }
 
@@ -105,7 +124,9 @@ public record AlertResponse(
                 deviceName,
                 alert.getOccurredAt(),
                 alert.getResolvedAt(),
-                alert.getCreatedAt()
+                alert.getCreatedAt(),
+                null,
+                null
         );
     }
 }
